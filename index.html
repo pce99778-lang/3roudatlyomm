@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>قائمة عروض المطعم - Menu (محمول)</title>
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --accent:#ff5a5a; --muted:#9aa4b2; --glass: rgba(255,255,255,0.04);
+    --radius:14px; --gap:12px;
+    font-family: "Segoe UI", Tahoma, system-ui, "Helvetica Neue", Arial, "Noto Naskh Arabic";
+  }
+  /* Base layout */
+  html,body{height:100%;}
+  body{
+    margin:0; min-height:100vh; background:linear-gradient(180deg,#071021 0%,#07162a 60%); color:#e6eef8;
+    display:flex; align-items:flex-start; justify-content:center; padding:20px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ width:100%; max-width:980px; }
+
+  header{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .brand{ display:flex; gap:12px; align-items:center; }
+  .logo{ width:64px; height:64px; border-radius:14px; background:linear-gradient(135deg,var(--accent),#ff8b8b); display:flex; align-items:center; justify-content:center; font-weight:800; color:#120615; font-size:20px; box-shadow: 0 8px 30px rgba(0,0,0,0.45); }
+  h1{ margin:0; font-size:20px; line-height:1; }
+  .sub{ color:var(--muted); font-size:13px; margin-top:6px; }
+  .controls{ display:flex; gap:8px; align-items:center; }
+  button{ background:var(--glass); border: none; color:inherit; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:14px; }
+  button.primary{ background:linear-gradient(90deg,var(--accent),#ff8b8b); color:#120615; font-weight:800; }
+
+  /* week */
+  .week{ display:flex; gap:10px; overflow:auto; padding:8px 2px; margin-bottom:12px; -webkit-overflow-scrolling:touch; }
+  .day{ min-width:84px; background:#071226; padding:10px; border-radius:10px; text-align:center; cursor:pointer; border:1px solid transparent; }
+  .day.active{ border-color:rgba(255,255,255,0.08); box-shadow:0 8px 24px rgba(0,0,0,0.45); background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+  .day .small { font-size:12px; color:var(--muted); margin-top:6px; }
+
+  /* offers */
+  .offers{ display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+  .card{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); box-shadow: 0 6px 18px rgba(2,6,23,0.6); }
+  .card h3{ margin:0 0 8px 0; font-size:16px; }
+  .price{ font-weight:800; color:var(--accent); font-size:18px; }
+  .desc{ color:var(--muted); font-size:13px; margin-top:6px; min-height:36px; }
+  .empty{ color:var(--muted); padding:22px; text-align:center; border-radius:12px; background:rgba(255,255,255,0.02); }
+
+  footer{ margin-top:18px; color:var(--muted); font-size:13px; display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+
+  /* modal */
+  .modal{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:60; background:linear-gradient(0deg, rgba(2,6,23,0.6), rgba(2,6,23,0.6)); }
+  .modal.open{ display:flex; }
+  .panel{ width:100%; max-width:920px; background:var(--card); border-radius:14px; padding:16px; box-shadow:0 12px 40px rgba(2,6,23,0.85); color:inherit; }
+  .form-grid{ display:grid; grid-template-columns: 1fr 320px; gap:14px; }
+  label{ display:block; font-size:13px; margin-bottom:6px; color:var(--muted); }
+  input[type="text"], textarea, select{ width:100%; padding:12px; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); color:inherit; font-size:15px; resize:vertical; }
+  .list{ max-height:420px; overflow:auto; padding:8px; background:rgba(255,255,255,0.01); border-radius:10px; }
+  .item{ display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px; border-bottom:1px dashed rgba(255,255,255,0.02); }
+  .small{ font-size:13px; color:var(--muted); }
+  .actions{ display:flex; gap:8px; }
+  .link-box{ background:rgba(255,255,255,0.02); padding:8px; border-radius:8px; font-size:13px; word-break:break-all; }
+
+  /* mobile-first adjustments */
+  @media (max-width:820px){
+    body{ padding:14px; }
+    header{ flex-direction:column; align-items:stretch; gap:10px; }
+    .controls{ justify-content:flex-end; }
+    .brand{ gap:10px; }
+    .logo{ width:56px; height:56px; }
+    h1{ font-size:18px; }
+    .sub{ font-size:14px; }
+    .form-grid{ grid-template-columns: 1fr; }
+    .panel{ padding:14px; border-radius:12px; }
+    .list{ max-height:300px; }
+    button{ padding:12px 14px; font-size:15px; }
+    .offers{ grid-template-columns: 1fr; }
+    .card{ padding:16px; border-radius:12px; }
+    .logo{ align-self:flex-start; }
+    .day{ min-width:98px; padding:12px; }
+    .day .small{ display:block; }
+  }
+
+  /* extra small phones */
+  @media (max-width:420px){
+    body{ padding:10px; }
+    .logo{ width:48px; height:48px; font-size:16px; }
+    .controls{ gap:6px; }
+    .controls button{ padding:10px 8px; font-size:13px; }
+    .card h3{ font-size:15px; }
+    .price{ font-size:16px; }
+    .panel{ margin:8px; width:calc(100% - 16px); border-radius:10px; }
+    /* modal full screen */
+    .modal.open .panel{ height:100%; max-height:100%; overflow:auto; border-radius:0; }
+    .link-box{ font-size:12px; }
+    .form-grid{ gap:10px; }
+    .day{ min-width:86px; padding:10px; }
+  }
+
+  /* touch targets & visual affordances */
+  .card button, .item button{ -webkit-tap-highlight-color: rgba(255,255,255,0.05); }
+  .card{ transition: transform .14s ease, box-shadow .14s ease; }
+  .card:active{ transform: translateY(3px); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="brand">
+          <div class="logo">مطعم</div>
+          <div>
+            <h1 id="shopName">مطعم السعادة</h1>
+            <div class="sub" id="todayLabel">عروض اليوم</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="shareBtn">رابط ثابت 🔗</button>
+        <button id="exportBtn">تصدير JSON</button>
+        <button id="adminBtn" class="primary">تعديل القائمة</button>
+      </div>
+    </header>
+
+    <div class="week" id="weekBar" aria-label="أيام الأسبوع"></div>
+
+    <section>
+      <div id="offersWrap">
+        <div class="offers" id="offersGrid"></div>
+      </div>
+      <div id="emptyNotice" class="empty" style="display:none">لا توجد عروض لهذا اليوم.</div>
+    </section>
+
+    <footer>
+      <div class="small">يمكن لصاحب المطعم تعديل القائمة بالضغط على "تعديل القائمة".</div>
+      <div class="small" id="lastSaved"></div>
+    </footer>
+  </div>
+
+  <!-- Modal: Edit -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+        <strong>تعديل العروض الأسبوعية</strong>
+        <div class="actions">
+          <button id="importBtn">استيراد JSON</button>
+          <button id="closeModal">إغلاق</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>اليوم</label>
+          <select id="daySelect"></select>
+
+          <label style="margin-top:10px">اسم العرض</label>
+          <input id="offerTitle" placeholder="مثال: برغر كبير + بطاطا" type="text" />
+
+          <label style="margin-top:10px">الوصف (اختياري)</label>
+          <textarea id="offerDesc" rows="3" placeholder="مثال: مع صوص خاص وحبة مشروب"></textarea>
+
+          <label style="margin-top:10px">السعر</label>
+          <input id="offerPrice" placeholder="مثال: 12,000 ل.ل أو $8" type="text" />
+
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <button id="addOffer" class="primary">إضافة/تحديث</button>
+            <button id="clearDay">حذف كل عروض اليوم</button>
+          </div>
+
+          <div style="margin-top:12px;">
+            <strong>رابط المشاركة الثابت</strong>
+            <div class="link-box" id="linkBox">اضغط "رابط ثابت" للحصول على الرابط</div>
+          </div>
+        </div>
+
+        <div>
+          <label>قائمة الأيام</label>
+          <div class="list" id="listArea"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button id="saveAll" class="primary">حفظ محلي & تحديث الرابط</button>
+            <button id="resetAll">إعادة تعيين القائمة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* Same JS as before (keeps functionality) */
+const ADMIN_PASSWORD = "1234";
+const STORAGE_KEY = "weekly_menu_v1";
+const DEFAULT_MENU = { "Monday":[{title:"برغر الدجاج",desc:"صلصة خاصة + بطاطا",price:"12,000 ل.ل"}],"Tuesday":[{title:"بيتزا وسط",desc:"مقسمة لأربع قطع",price:"18,000 ل.ل"}],"Wednesday":[{title:"عشاء عائلي",desc:"وجبة لـ 4 أشخاص",price:"45,000 ل.ل"}],"Thursday":[],"Friday":[{title:"فرايد تشيكن ستيكس",desc:"مع سلطة",price:"15,000 ل.ل"}],"Saturday":[],"Sunday":[] };
+const DAYS_AR = ["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"];
+const DAYS_EN = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const weekBar = document.getElementById("weekBar");
+const offersGrid = document.getElementById("offersGrid");
+const emptyNotice = document.getElementById("emptyNotice");
+const adminBtn = document.getElementById("adminBtn");
+const modal = document.getElementById("modal");
+const daySelect = document.getElementById("daySelect");
+const offerTitle = document.getElementById("offerTitle");
+const offerDesc = document.getElementById("offerDesc");
+const offerPrice = document.getElementById("offerPrice");
+const addOfferBtn = document.getElementById("addOffer");
+const listArea = document.getElementById("listArea");
+const closeModal = document.getElementById("closeModal");
+const saveAll = document.getElementById("saveAll");
+const clearDayBtn = document.getElementById("clearDay");
+const resetAll = document.getElementById("resetAll");
+const shareBtn = document.getElementById("shareBtn");
+const linkBox = document.getElementById("linkBox");
+const exportBtn = document.getElementById("exportBtn");
+const importBtn = document.getElementById("importBtn");
+const lastSaved = document.getElementById("lastSaved");
+const shopName = document.getElementById("shopName");
+const todayLabel = document.getElementById("todayLabel");
+let menu = {};
+let activeDay = getTodayKey();
+function init(){ populateWeekBar(); populateDaySelect(); const fromHash = loadFromHash(); if(fromHash) menu = fromHash; else { const local = localStorage.getItem(STORAGE_KEY); if(local){ try{ menu = JSON.parse(local); } catch(e){ menu = { ...DEFAULT_MENU }; } } else { menu = { ...DEFAULT_MENU }; } } renderActiveDay(activeDay); updateLastSavedInfo(); }
+init();
+function populateWeekBar(){ weekBar.innerHTML = ""; DAYS_EN.forEach((key,i)=>{ const el = document.createElement("div"); el.className = "day" + (key===activeDay ? " active" : ""); el.dataset.key = key; el.innerHTML = `<div style="font-weight:700">${DAYS_AR[i]}</div><div class="small">${key}</div>`; el.onclick = ()=>{ setActiveDay(key); }; weekBar.appendChild(el); }); }
+function populateDaySelect(){ daySelect.innerHTML = ""; DAYS_EN.forEach((key,i)=>{ const opt = document.createElement("option"); opt.value = key; opt.textContent = `${DAYS_AR[i]} — ${key}`; daySelect.appendChild(opt); }); }
+function renderActiveDay(key){ activeDay = key; Array.from(weekBar.children).forEach(ch=>{ ch.classList.toggle("active", ch.dataset.key===key); }); const idx = DAYS_EN.indexOf(key); todayLabel.textContent = `عروض ${DAYS_AR[idx]} (${key})`; const items = menu[key] || []; offersGrid.innerHTML = ""; if(!items || items.length===0){ emptyNotice.style.display = "block"; } else { emptyNotice.style.display = "none"; items.forEach((it,idx)=>{ const card = document.createElement("div"); card.className = "card"; card.innerHTML = `<h3>${escapeHtml(it.title)}</h3>\n        <div class="desc">${escapeHtml(it.desc||"")}</div>\n        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:end">\n          <div class="price">${escapeHtml(it.price||"")}</div>\n          <button onclick="quickRemoveOffer('${key}', ${idx})" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;cursor:pointer">حذف</button>\n        </div>`; offersGrid.appendChild(card); }); } populateListArea(); }
+function quickRemoveOffer(day, idx){ if(!confirm("هل تريد حذف هذا العرض؟")) return; if(menu[day] && menu[day][idx]) menu[day].splice(idx,1); renderActiveDay(activeDay); saveToLocal(false); }
+function setActiveDay(key){ activeDay = key; renderActiveDay(key); }
+addOfferBtn.addEventListener("click", ()=>{ const day = daySelect.value; const title = offerTitle.value.trim(); const desc = offerDesc.value.trim(); const price = offerPrice.value.trim(); if(!title){ alert("اكتب اسم للعرض"); return; } if(!menu[day]) menu[day] = []; menu[day].unshift({ title, desc, price }); offerTitle.value = ""; offerDesc.value = ""; offerPrice.value = ""; renderActiveDay(activeDay); saveToLocal(true); });
+clearDayBtn.addEventListener("click", ()=>{ const day = daySelect.value; if(confirm("هل تريد حذف كل عروض هذا اليوم؟")) { menu[day] = []; renderActiveDay(activeDay); saveToLocal(true); } });
+saveAll.addEventListener("click", ()=>{ saveToLocal(true); alert("تم الحفظ وتحديث الرابط!"); });
+resetAll.addEventListener("click", ()=>{ if(confirm("هل تريد إعادة تعيين القائمة إلى القيم الافتراضية؟")){ menu = { ...DEFAULT_MENU }; renderActiveDay(activeDay); saveToLocal(true); } });
+adminBtn.addEventListener("click", ()=>{ const pass = prompt("ادخل كلمة المرور لتحرير القائمة:"); if(pass === ADMIN_PASSWORD){ openModal(); } else { alert("كلمة مرور خاطئة."); } });
+closeModal.addEventListener("click", ()=>{ closeModalFunc(); });
+function openModal(){ modal.classList.add("open"); daySelect.value = activeDay; populateListArea(); updateLinkBox(); }
+function closeModalFunc(){ modal.classList.remove("open"); }
+shareBtn.addEventListener("click", ()=>{ updateLinkBox(true); const link = window.location.href; if(navigator.share){ navigator.share({ title: shopName.textContent, text: "قائمة العروض", url: link }).catch(()=>{ prompt("انسخ الرابط:", link); }); } else { prompt("انسخ الرابط الثابت لمشاركة القائمة:", link); } });
+exportBtn.addEventListener("click", ()=>{ const data = JSON.stringify(menu, null, 2); const blob = new Blob([data], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "menu.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
+importBtn.addEventListener("click", ()=>{ const txt = prompt("ألصق JSON هنا لاستيراده:"); if(!txt) return; try{ const parsed = JSON.parse(txt); if(confirm("هل تريد استبدال القائمة الحالية بالـ JSON المستورد؟")){ menu = parsed; renderActiveDay(activeDay); saveToLocal(true); alert("تم الاستيراد والحفظ."); } } catch(e){ alert("JSON غير صالح."); } });
+function populateListArea(){ listArea.innerHTML = ""; DAYS_EN.forEach((d, idx)=>{ const dayBox = document.createElement("div"); dayBox.style.marginBottom = "8px"; const heading = document.createElement("div"); heading.innerHTML = `<strong>${DAYS_AR[idx]}</strong>`; dayBox.appendChild(heading); const arr = menu[d] || []; if(arr.length === 0){ const el = document.createElement("div"); el.className="small"; el.textContent="لا عروض"; dayBox.appendChild(el); } else { arr.forEach((it,i)=>{ const row = document.createElement("div"); row.className = "item"; const left = document.createElement("div"); left.innerHTML = `<div style="font-weight:700">${escapeHtml(it.title)}</div><div class="small">${escapeHtml(it.desc)} — ${escapeHtml(it.price)}</div>`; const right = document.createElement("div"); right.style.display="flex"; right.style.gap="6px"; const editBtn = document.createElement("button"); editBtn.textContent = "تعديل"; editBtn.onclick = ()=>{ loadToEditor(d, i); }; const delBtn = document.createElement("button"); delBtn.textContent = "حذف"; delBtn.onclick = ()=>{ if(confirm("حذف هذا العرض؟")){ menu[d].splice(i,1); populateListArea(); renderActiveDay(activeDay); saveToLocal(true); } }; right.appendChild(editBtn); right.appendChild(delBtn); row.appendChild(left); row.appendChild(right); dayBox.appendChild(row); }); } listArea.appendChild(dayBox); }); }
+function loadToEditor(day, idx){ const it = menu[day][idx]; daySelect.value = day; offerTitle.value = it.title; offerDesc.value = it.desc; offerPrice.value = it.price; menu[day].splice(idx,1); populateListArea(); renderActiveDay(activeDay); }
+function saveToLocal(updateHash = true){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(menu)); lastSaved.textContent = "آخر حفظ: " + new Date().toLocaleString(); } catch(e){ console.warn(e); } if(updateHash) updateHashFromMenu(); populateListArea(); }
+function updateHashFromMenu(){ try{ const s = JSON.stringify(menu); const encoded = btoa(encodeURIComponent(s)); window.location.hash = encoded; updateLinkBox(); } catch(e){ console.warn(e); } }
+function loadFromHash(){ try{ const h = window.location.hash.slice(1); if(!h) return null; const decoded = decodeURIComponent(atob(h)); const parsed = JSON.parse(decoded); return parsed; } catch(e){ return null; } }
+function updateLinkBox(showAlert=false){ const link = window.location.href; linkBox.textContent = link; if(showAlert) prompt("الرابط الثابت:", link); }
+function updateLastSavedInfo(){ const saved = localStorage.getItem(STORAGE_KEY); if(saved) lastSaved.textContent = "آخر حفظ: محلي"; }
+function escapeHtml(unsafe){ if(!unsafe) return ""; return String(unsafe).replace(/[&<>\"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]; }); }
+document.addEventListener("keydown", (e)=>{ if(e.key === "Escape"){ closeModalFunc(); } });
+window.addEventListener("load", ()=>{ const fromHash = loadFromHash(); if(fromHash) { menu = fromHash; renderActiveDay(activeDay); updateLinkBox(); } });
+window.addEventListener("hashchange", ()=>{ const fromHash = loadFromHash(); if(fromHash){ menu = fromHash; renderActiveDay(activeDay); } });
+function getTodayKey(){ const d = new Date(); let idx = d.getDay(); const map = {0:6,1:0,2:1,3:2,4:3,5:4,6:5}; const pos = map[idx]; return DAYS_EN[pos]; }
+</script>
+</body>
+</html>
